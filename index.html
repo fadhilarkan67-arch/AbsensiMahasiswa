@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Absensi Mahasiswa</title>
+  <style>
+    :root{
+      --bg:#0f172a;       /* slate-900 */
+      --card:#111827;     /* gray-900 */
+      --text:#e5e7eb;     /* gray-200 */
+      --accent:#3b82f6;   /* blue-500 */
+    }
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:sans-serif;
+      margin:0;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+    .card{
+      background:var(--card);
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 0 15px rgba(0,0,0,.5);
+      max-width:600px;
+      width:100%;
+    }
+    h2{
+      color:var(--accent);
+      text-align:center;
+    }
+    input, button{
+      width:100%;
+      padding:10px;
+      margin:5px 0;
+      border:none;
+      border-radius:8px;
+    }
+    input{
+      background:#1f2937;
+      color:var(--text);
+    }
+    button{
+      background:var(--accent);
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:15px;
+    }
+    th, td{
+      border:1px solid #374151;
+      padding:8px;
+      text-align:left;
+    }
+    th{
+      background:#1f2937;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Absensi Mahasiswa</h2>
+    <input type="text" id="nama" placeholder="Masukkan Nama">
+    <input type="text" id="nim" placeholder="Masukkan NIM">
+    <button onclick="absen()">Absen</button>
+    <table>
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>NIM</th>
+          <th>Waktu</th>
+        </tr>
+      </thead>
+      <tbody id="tabelAbsensi"></tbody>
+    </table>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js"></script>
+
+  <script type="module">
+    // Konfigurasi Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAaohYxqZVssWULPxFAhiDX0zcO_ctGL1s",
+      authDomain: "absensi-mahasiswa-daa2b.firebaseapp.com",
+      databaseURL: "https://absensi-mahasiswa-daa2b-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "absensi-mahasiswa-daa2b",
+      storageBucket: "absensi-mahasiswa-daa2b.firebasestorage.app",
+      messagingSenderId: "230295574506",
+      appId: "1:230295574506:web:1de4f9475850f2cdda0493"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Fungsi Absen
+    window.absen = function(){
+      const nama = document.getElementById("nama").value;
+      const nim = document.getElementById("nim").value;
+      const waktu = new Date().toLocaleString();
+
+      if(nama && nim){
+        push(ref(db, "absensi/"), {
+          nama: nama,
+          nim: nim,
+          waktu: waktu
+        });
+        document.getElementById("nama").value = "";
+        document.getElementById("nim").value = "";
+      }else{
+        alert("Harap isi Nama dan NIM!");
+      }
+    }
+
+    // Realtime listener untuk menampilkan data
+    const tabelAbsensi = document.getElementById("tabelAbsensi");
+    onValue(ref(db, "absensi/"), (snapshot)=>{
+      tabelAbsensi.innerHTML = "";
+      snapshot.forEach((child)=>{
+        const data = child.val();
+        let row = `<tr>
+          <td>${data.nama}</td>
+          <td>${data.nim}</td>
+          <td>${data.waktu}</td>
+        </tr>`;
+        tabelAbsensi.innerHTML += row;
+      });
+    });
+  </script>
+</body>
+</html>
